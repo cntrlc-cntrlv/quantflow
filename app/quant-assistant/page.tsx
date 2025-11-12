@@ -22,86 +22,12 @@ const quickPrompts = [
   { icon: BarChart3, text: 'Market trends this week' },
 ];
 
-const mockResponses: Record<string, string> = {
-  'analyze my portfolio risk': `Based on your current portfolio analysis:
-
-**Risk Level: Moderate**
-
-Your portfolio shows:
-- 65% allocation in tech stocks (AAPL, MSFT, GOOGL, NVDA)
-- High correlation risk due to sector concentration
-- Beta of 1.3 indicates 30% more volatility than market
-- Sharpe ratio of 1.8 shows good risk-adjusted returns
-
-**Recommendations:**
-1. Consider reducing tech exposure by 15-20%
-2. Add defensive sectors (healthcare, consumer staples)
-3. Increase bond allocation for stability
-4. Set stop-losses at 8% below current prices`,
-
-  'explain aapl performance': `**AAPL Performance Analysis:**
-
-Recent performance drivers:
-- Strong iPhone 15 sales exceeding expectations
-- Services revenue growing at 15% YoY
-- AI integration announcements boosting sentiment
-- Buyback program supporting stock price
-
-**Technical Analysis:**
-- Price: $178.45 (+2.3% today)
-- RSI: 62 (neutral territory)
-- MACD: Bullish crossover
-- Support: $172, Resistance: $185
-
-**AI Prediction:**
-85% probability of reaching $185 in next 2 weeks based on momentum and volume patterns.`,
-
-  'suggest diversification strategies': `**Portfolio Diversification Strategy:**
-
-Current allocation appears tech-heavy. Here's a balanced approach:
-
-**Recommended Allocation:**
-1. **Technology** (40%): Maintain core positions but reduce concentration
-2. **Healthcare** (15%): Add UNH, JNJ for defensive stability
-3. **Financial** (15%): Consider JPM, V for economic exposure
-4. **Consumer Goods** (10%): Add PG, KO for stability
-5. **International** (10%): VXUS for global diversification
-6. **Bonds/Fixed Income** (10%): BND or TLT for ballast
-
-**Implementation:**
-- Trim 20% from largest tech positions
-- Dollar-cost average into new sectors over 4 weeks
-- Maintain 10% cash for opportunities`,
-
-  'market trends this week': `**Weekly Market Trends Analysis:**
-
-**Overall Market:**
-- S&P 500: +1.5% (bullish momentum)
-- Nasdaq: +2.1% (tech leading)
-- Dow: +0.8% (lagging)
-
-**Sector Performance:**
-🔥 Technology: +2.8%
-🔥 Communications: +2.1%
-📊 Healthcare: +0.5%
-📉 Energy: -1.2%
-📉 Utilities: -0.8%
-
-**Key Events:**
-- Fed minutes showed dovish tone
-- Tech earnings exceeded expectations
-- Employment data stronger than forecast
-
-**AI Outlook:**
-78% probability of continued uptrend. Watch for resistance at S&P 4,850.`,
-};
-
 export default function QuantAssistantPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
       role: 'assistant',
-      content: 'Hello! I\'m your AI Quant Assistant. I can help you analyze your portfolio, explain market trends, suggest trading strategies, and answer any financial questions. How can I assist you today?',
+      content: "Hello! I'm your AI Quant Assistant. I can help you analyze your portfolio, explain market trends, suggest trading strategies, and answer any financial questions. How can I assist you today?",
       timestamp: new Date(),
     },
   ]);
@@ -109,15 +35,14 @@ export default function QuantAssistantPage() {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = (text?: string) => {
+  // Function to handle AI chat via Flask backend
+  const handleSend = async (text?: string) => {
     const messageText = text || input;
     if (!messageText.trim()) return;
 
@@ -132,30 +57,58 @@ export default function QuantAssistantPage() {
     setInput('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const lowerText = messageText.toLowerCase();
-      let responseContent = mockResponses[lowerText] ||
-        `I understand you're asking about "${messageText}". As an AI financial analyst, I can help with:
+    const assistantMessage: Message = {
+      id: (Date.now() + 1).toString(),
+      role: 'assistant',
+      content: '',
+      timestamp: new Date(),
+    };
+    setMessages((prev) => [...prev, assistantMessage]);
 
-- Portfolio analysis and optimization
-- Stock performance evaluation
-- Risk assessment and management
-- Market trend analysis
-- Technical indicator interpretation
-- Diversification strategies
+    try {
+      const response = await fetch('http://localhost:5000/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: messageText }),
+      });
 
-Please ask me a specific question about your portfolio or the markets, and I'll provide detailed insights backed by data and AI analysis.`;
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+      }
 
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: responseContent,
-        timestamp: new Date(),
-      };
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let fullText = '';
 
-      setMessages((prev) => [...prev, assistantMessage]);
+      if (reader) {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value);
+          fullText += chunk;
+
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === assistantMessage.id
+                ? { ...msg, content: msg.content + chunk }
+                : msg
+            )
+          );
+        }
+      }
+
+    } catch (error) {
+      console.error(error);
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantMessage.id
+            ? { ...msg, content: 'Error connecting to the AI service. Please try again later.' }
+            : msg
+        )
+      );
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   const handleQuickPrompt = (promptText: string) => {
@@ -220,7 +173,7 @@ Please ask me a specific question about your portfolio or the markets, and I'll 
                     </div>
                   )}
                   <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                    {message.content}
+                    {message.content || (isTyping && message.role === 'assistant' ? '...' : '')}
                   </div>
                   <div className="text-xs text-muted-foreground mt-2">
                     {message.timestamp.toLocaleTimeString()}
@@ -264,7 +217,7 @@ Please ask me a specific question about your portfolio or the markets, and I'll 
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2 text-center">
-              AI-powered responses. Always verify important financial decisions.
+              Verify financial information before taking decisions.
             </p>
           </div>
         </GlassCard>

@@ -11,14 +11,14 @@ interface TickerItem {
 }
 
 const mockTickers: TickerItem[] = [
-  { symbol: 'AAPL', price: 178.45, change: 2.34, changePercent: 1.33 },
-  { symbol: 'GOOGL', price: 142.67, change: -1.23, changePercent: -0.86 },
-  { symbol: 'MSFT', price: 384.12, change: 5.67, changePercent: 1.50 },
-  { symbol: 'TSLA', price: 242.89, change: -3.45, changePercent: -1.40 },
-  { symbol: 'AMZN', price: 156.78, change: 2.11, changePercent: 1.36 },
-  { symbol: 'META', price: 489.34, change: 8.90, changePercent: 1.85 },
-  { symbol: 'NVDA', price: 495.23, change: 12.45, changePercent: 2.58 },
-  { symbol: 'BTC-USD', price: 43250.50, change: 1234.56, changePercent: 2.94 },
+  { symbol: 'INFY', price: 1531, change: 2.34, changePercent: 1.16 },
+  { symbol: 'HDFC', price: 991, change: -1.23, changePercent: 0.63 },
+  { symbol: 'NIFTY50', price: 25694, change: 5.67, changePercent: 0.47 },
+  { symbol: 'JIOFIN', price: 305, change: -3.45, changePercent: 1.16 },
+  { symbol: 'ITC', price: 407, change: 2.11, changePercent: 0.4 },
+  { symbol: 'TITAN', price: 3809, change: 8.90, changePercent: 0.16 },
+  { symbol: 'TMPV', price: 495.23, change: 12.45, changePercent: 2.58 },
+  { symbol: 'SENSEX', price: 83871, change: 1234.56, changePercent: 2.94 },
 ];
 
 export function AnimatedTicker() {
@@ -53,7 +53,7 @@ export function AnimatedTicker() {
               {ticker.symbol}
             </span>
             <span className="font-mono text-sm text-foreground">
-              ${ticker.price.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              ₹{ticker.price.toLocaleString('en-US', { minimumFractionDigits: 1 })}
             </span>
             <div
               className={`flex items-center gap-1 text-xs font-medium ${
