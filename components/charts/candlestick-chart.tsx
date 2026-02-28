@@ -38,8 +38,8 @@ export function CandlestickChart() {
         <div>
           <h2 className="text-2xl font-bold">NIFTY 50</h2>
           <div className="flex items-baseline gap-4 mt-1">
-            <span className="text-4xl font-mono font-bold">₹{currentPrice.toFixed(2)}</span>
-            <span className={`text-lg font-medium ₹{change >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            <span className="text-4xl tabular-nums font-bold">₹{currentPrice.toFixed(2)}</span>
+            <span className={`text-lg font-medium ${change >= 0 ? 'text-green-400' : 'text-red-400'}`}>
               {change >= 0 ? '+' : ''}{change.toFixed(2)} ({changePercent}%)
             </span>
           </div>
@@ -63,8 +63,8 @@ export function CandlestickChart() {
         <AreaChart data={data}>
           <defs>
             <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-              <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+              <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
@@ -99,19 +99,19 @@ export function CandlestickChart() {
       <div className="grid grid-cols-4 gap-4 pt-4 border-t border-white/10">
         <div>
           <div className="text-sm text-muted-foreground">Open</div>
-          <div className="text-lg font-mono font-semibold">₹{(currentPrice - 5).toFixed(2)}</div>
+          <div className="text-lg tabular-nums font-semibold">₹{(currentPrice - 5).toFixed(2)}</div>
         </div>
         <div>
           <div className="text-sm text-muted-foreground">High</div>
-          <div className="text-lg font-mono font-semibold text-green-400">₹{(currentPrice + 8).toFixed(2)}</div>
+          <div className="text-lg tabular-nums font-semibold text-green-400">₹{(currentPrice + 8).toFixed(2)}</div>
         </div>
         <div>
           <div className="text-sm text-muted-foreground">Low</div>
-          <div className="text-lg font-mono font-semibold text-red-400">₹{(currentPrice - 12).toFixed(2)}</div>
+          <div className="text-lg tabular-nums font-semibold text-red-400">₹{(currentPrice - 12).toFixed(2)}</div>
         </div>
         <div>
           <div className="text-sm text-muted-foreground">Volume</div>
-          <div className="text-lg font-mono font-semibold">2.4M</div>
+          <div className="text-lg tabular-nums font-semibold">2.4M</div>
         </div>
       </div>
     </GlassCard>

@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, MessageSquare, TrendingUp, Info, Sparkles, Home } from 'lucide-react';
+import { BarChart3, MessageSquare, TrendingUp, Info, Sparkles, Home, PieChart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { name: 'Home', href: '/', icon: Home },
   { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
+  { name: 'AI Allocator', href: '/allocate', icon: PieChart },
   { name: 'Markets', href: '/markets', icon: TrendingUp },
   { name: 'Quant Assistant', href: '/quant-assistant', icon: MessageSquare },
   { name: 'Features', href: '/features', icon: Sparkles },

@@ -26,6 +26,8 @@ import {
 const INITIAL_PORTFOLIO_VALUE = 50000.00;
 const INITIAL_CASH_BALANCE = 50000.00;
 
+import { usePortfolio } from '@/lib/portfolio-context';
+
 const aiInsights = [
   {
     type: 'bullish',
@@ -57,51 +59,38 @@ const aiInsights = [
   },
 ];
 
-const topHoldings = [
-  { symbol: 'AAPL', name: 'Apple Inc.', shares: 150, value: 26775, change: 2.3 },
-  { symbol: 'MSFT', name: 'Microsoft Corp.', shares: 85, value: 32650, change: 1.8 },
-  { symbol: 'GOOGL', name: 'Alphabet Inc.', shares: 200, value: 28534, change: 5.8 },
-  { symbol: 'AMZN', name: 'Amazon.com Inc.', shares: 175, value: 27436, change: 3.1 },
-  { symbol: 'NVDA', name: 'NVIDIA Corp.', shares: 95, value: 47047, change: 4.2 },
-];
-
 export default function DashboardPage() {
-  const [totalValue, setTotalValue] = useState(INITIAL_PORTFOLIO_VALUE);
-  const [cashBalance, setCashBalance] = useState(INITIAL_CASH_BALANCE);
+  const { stats, holdings, deposit, buyStock, sellStock } = usePortfolio();
+
+  // Local UI state
   const [depositAmount, setDepositAmount] = useState('');
   const [isDepositDialogOpen, setIsDepositDialogOpen] = useState(false);
+
+  // Derive stats from context
+  const { totalValue, cashBalance } = stats;
 
   const handleDeposit = () => {
     const amount = parseFloat(depositAmount);
     if (amount > 0 && !isNaN(amount)) {
-      setCashBalance(prev => prev + amount);
-      setTotalValue(prev => prev + amount);
+      deposit(amount);
       setDepositAmount('');
       setIsDepositDialogOpen(false);
     }
   };
 
   const handleBuy = (symbol: string, price: number) => {
-    // Simple buy logic - you can enhance this later
-    const shares = 1; // Default to 1 share
-    const cost = price * shares;
-    if (cashBalance >= cost) {
-      setCashBalance(prev => prev - cost);
-      // In a real app, you'd update holdings here
-      alert(`Bought ${shares} share(s) of ${symbol} for ₹${cost.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
+    // Buy 1 share
+    const success = buyStock(symbol, price, 1);
+    if (success) {
+      alert(`Bought ₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
     } else {
       alert('Insufficient funds! Please deposit more money.');
     }
   };
 
   const handleSell = (symbol: string, price: number) => {
-    // Simple sell logic - you can enhance this later
-    const shares = 1; // Default to 1 share
-    const proceeds = price * shares;
-    setCashBalance(prev => prev + proceeds);
-    setTotalValue(prev => prev + proceeds);
-    // In a real app, you'd update holdings here
-    alert(`Sold ${shares} share(s) of ${symbol} for ₹${proceeds.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
+    sellStock(symbol, price, 1);
+    alert(`Sold 1 share of ${symbol} for ₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
   };
 
   const formatCurrency = (value: number) => {
@@ -109,35 +98,37 @@ export default function DashboardPage() {
   };
 
   const portfolioStats = [
-    { 
-      label: 'Total Value', 
-      value: formatCurrency(totalValue), 
-      change: '+12.5%', 
-      positive: true, 
+    {
+      label: 'Total Value',
+      value: formatCurrency(totalValue),
+      change: '+12.5%',
+      positive: true,
       icon: IndianRupee
     },
-    { 
-      label: 'Day Change', 
-      value: '+₹3,245.67', 
-      change: '+1.15%', 
-      positive: true, 
-      icon: TrendingUp 
+    {
+      label: 'Day Change',
+      value: '+₹3,245.67',
+      change: '+1.15%',
+      positive: true,
+      icon: TrendingUp
     },
-    { 
-      label: 'Total Gain', 
-      value: '+₹54,532.00', 
-      change: '+23.7%', 
-      positive: true, 
-      icon: Percent 
+    {
+      label: 'Total Gain',
+      value: '+₹54,532.00',
+      change: '+23.7%',
+      positive: true,
+      icon: Percent
     },
-    { 
-      label: 'Gain %', 
-      value: '28.4%', 
-      change: '+2.3%', 
-      positive: true, 
-      icon: Activity 
+    {
+      label: 'Gain %',
+      value: '28.4%',
+      change: '+2.3%',
+      positive: true,
+      icon: Activity
     },
   ];
+
+  const topHoldings = holdings;
 
   return (
     <div className="min-h-screen bg-background">
@@ -205,7 +196,7 @@ export default function DashboardPage() {
                   <span className="text-sm text-muted-foreground">{stat.label}</span>
                   <Icon className="w-4 h-4 text-primary" />
                 </div>
-                <div className="text-2xl font-bold font-mono">{stat.value}</div>
+                <div className="text-2xl font-bold tabular-nums">{stat.value}</div>
                 <div className={`text-sm font-medium ${stat.positive ? 'text-green-400' : 'text-red-400'}`}>
                   {stat.change}
                 </div>
@@ -325,7 +316,7 @@ export default function DashboardPage() {
                       <td className="py-3 px-4 font-mono font-semibold text-primary">{holding.symbol}</td>
                       <td className="py-3 px-4 text-sm">{holding.name}</td>
                       <td className="py-3 px-4 text-right font-mono">{holding.shares}</td>
-                      <td className="py-3 px-4 text-right font-mono">₹{holding.value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 text-right tabular-nums">₹{holding.value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                       <td className={`py-3 px-4 text-right font-mono ${holding.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {holding.change >= 0 ? '+' : ''}{holding.change}%
                       </td>

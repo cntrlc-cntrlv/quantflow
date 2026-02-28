@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   keywords: 'stock trading, AI trading, market analytics, portfolio management, quantitative trading',
 };
 
+import { PortfolioProvider } from '@/lib/portfolio-context';
+
 export default function RootLayout({
   children,
 }: {
@@ -20,7 +22,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <PortfolioProvider>
+          {children}
+        </PortfolioProvider>
+      </body>
     </html>
   );
 }

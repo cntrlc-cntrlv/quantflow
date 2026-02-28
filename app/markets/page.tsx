@@ -54,10 +54,10 @@ const sectors = [
 ];
 
 const news = [
-  { title: 'Fed Signals Potential Rate Cuts in 2024', source: 'Reuters', time: '2h ago' },
-  { title: 'Tech Giants Report Strong Q4 Earnings', source: 'Bloomberg', time: '4h ago' },
-  { title: 'Oil Prices Surge on Supply Concerns', source: 'CNBC', time: '6h ago' },
-  { title: 'Crypto Market Rebounds After Recent Selloff', source: 'CoinDesk', time: '8h ago' },
+  { title: 'Maharashtra to surpass last year’s Rs 16 lakh crore MoUs at WEF, says CM Fadnavis', source: 'The Times of India', time: '2h ago' },
+  { title: 'India’s healthcare deals top Rs 10,000 crore in Q2FY26 as hospitals, diagnostics lead expansion: EY', source: 'The Times of India', time: '4h ago' },
+  { title: 'Malabar Gold and Diamonds sells 0.8% stake in Tribhovandas Bhimji Zaveri', source: 'The Times of India', time: '6h ago' },
+  { title: 'Lenskart shares decline 2% even as Antique Stockbroking initiates coverage', source: 'The Times of India', time: '8h ago' },
 ];
 
 const earningsCalendar = [

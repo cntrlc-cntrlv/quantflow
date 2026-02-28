@@ -11,14 +11,14 @@ interface TickerItem {
 }
 
 const mockTickers: TickerItem[] = [
-  { symbol: 'INFY', price: 1531, change: 2.34, changePercent: 1.16 },
-  { symbol: 'HDFC', price: 991, change: -1.23, changePercent: 0.63 },
-  { symbol: 'NIFTY50', price: 25694, change: 5.67, changePercent: 0.47 },
-  { symbol: 'JIOFIN', price: 305, change: -3.45, changePercent: 1.16 },
-  { symbol: 'ITC', price: 407, change: 2.11, changePercent: 0.4 },
-  { symbol: 'TITAN', price: 3809, change: 8.90, changePercent: 0.16 },
-  { symbol: 'TMPV', price: 495.23, change: 12.45, changePercent: 2.58 },
-  { symbol: 'SENSEX', price: 83871, change: 1234.56, changePercent: 2.94 },
+  { symbol: 'INFY', price: 1504, change: -2.34, changePercent: 1.16 },
+  { symbol: 'HDFC', price: 980, change: -1.23, changePercent: 0.63 },
+  { symbol: 'NIFTY50', price: 25785.5, change: -5.67, changePercent: 0.47 },
+  { symbol: 'JIOFIN', price: 315, change: 3.45, changePercent: 1.16 },
+  { symbol: 'ITC', price: 404, change: -2.11, changePercent: 0.4 },
+  { symbol: 'TITAN', price: 3824, change: -8.90, changePercent: 0.16 },
+  { symbol: 'TMPV', price: 395.15, change: -12.45, changePercent: 2.58 },
+  { symbol: 'SENSEX', price: 84145, change: -1234.56, changePercent: 2.94 },
 ];
 
 export function AnimatedTicker() {
@@ -52,13 +52,12 @@ export function AnimatedTicker() {
             <span className="font-mono text-sm font-semibold text-primary">
               {ticker.symbol}
             </span>
-            <span className="font-mono text-sm text-foreground">
-              ₹{ticker.price.toLocaleString('en-US', { minimumFractionDigits: 1 })}
+            <span className="tabular-nums text-sm text-foreground">
+              ₹{ticker.price.toLocaleString('en-IN', { minimumFractionDigits: 1 })}
             </span>
             <div
-              className={`flex items-center gap-1 text-xs font-medium ${
-                ticker.change >= 0 ? 'text-green-400' : 'text-red-400'
-              }`}
+              className={`flex items-center gap-1 text-xs font-medium ${ticker.change >= 0 ? 'text-green-400' : 'text-red-400'
+                }`}
             >
               {ticker.change >= 0 ? (
                 <TrendingUp className="w-3 h-3" />
